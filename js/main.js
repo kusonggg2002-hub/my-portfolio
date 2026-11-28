@@ -1,0 +1,248 @@
+(function () {
+  const P = window.PORTFOLIO;
+  const app = document.getElementById("app");
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const logo = '<span class="logo" aria-hidden="true"><span>N</span><span>N</span><span>G</span><span>G</span><span>U</span><span>•</span><span>O</span><span>C</span></span>';
+
+  // ---------- YouTube: hiện thumbnail, bấm mới phát ----------
+  // Mở trực tiếp file index.html (file://) thì YouTube chặn trình phát nhúng (lỗi 153),
+  // nên khi đó bấm vào sẽ mở video trên YouTube. Chạy qua localhost / hosting thì phát ngay trong trang.
+  function ytFacade(id) {
+    id = esc(id);
+    return `<button class="yt-facade" data-yt="${id}" aria-label="Phát video YouTube">
+      <img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${id}/mqdefault.jpg'">
+      <span class="yt-play" aria-hidden="true"></span></button>`;
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest(".yt-facade");
+    if (!b) return;
+    e.stopPropagation();
+    const id = b.dataset.yt;
+    if (location.protocol === "file:") {
+      // YouTube không cho phát nhúng khi mở trực tiếp file (lỗi 153) → hiện hướng dẫn + mở trên YouTube
+      if (!b.querySelector(".yt-note")) {
+        b.insertAdjacentHTML("beforeend", `<span class="yt-note">Để phát ngay trong trang, hãy mở web bằng file “Mo portfolio.command”.<br><a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">Hoặc xem trên YouTube ↗</a></span>`);
+      }
+      return;
+    }
+    const f = document.createElement("iframe");
+    f.src = `https://www.youtube.com/embed/${id}?autoplay=1&rel=0&playsinline=1&origin=${encodeURIComponent(location.origin)}`;
+    f.title = "YouTube";
+    f.allow = "accelerometer; autoplay; encrypted-media; picture-in-picture; web-share";
+    f.referrerPolicy = "strict-origin-when-cross-origin";
+    f.allowFullscreen = true;
+    f.style.cssText = "width:100%;height:100%;border:0;display:block";
+    b.replaceWith(f);
+  }, true);
+
+  // ---------- media ----------
+  function mediaItem(m) {
+    if (typeof m === "string") m = { src: m };
+    const size = m.size ? ` ${m.size}` : "";
+    if (m.youtube) {
+      return `<div class="yt${size}">${ytFacade(m.youtube)}</div>`;
+    }
+    if (/\.(mp4|webm|mov)$/i.test(m.src)) {
+      return `<div class="${size.trim()}"><video src="${esc(m.src)}" autoplay muted loop playsinline preload="metadata"></video></div>`;
+    }
+    return `<div class="${size.trim()}"><img src="${esc(m.src)}" alt="${esc(m.alt || "")}" loading="lazy"></div>`;
+  }
+  // Mỗi slide của deck được dựng lại như trong Figma: khung 1920×1080, giữ vị trí, xoay, bo góc, mask và crop ảnh.
+  const A = window.ASSETS || {};
+  const px = (v) => `${v}px`;
+  function mediaEl(md, w, h) {
+    const src = A[md.k];
+    if (!src) return "";
+    let st = "position:absolute;";
+    const tr = md.tr;
+    if (md.fit === "CROP" && tr && tr.m00 && tr.m11) {
+      st += `width:${px(w / tr.m00)};height:${px(h / tr.m11)};left:${px(-tr.m02 / tr.m00 * w)};top:${px(-tr.m12 / tr.m11 * h)};`;
+    } else {
+      st += `inset:0;width:100%;height:100%;object-fit:${md.fit === "FIT" ? "contain" : "cover"};`;
+    }
+    if (md.op != null && md.op < 1) st += `opacity:${md.op};`;
+    if (/\.(mp4|webm|mov)$/i.test(src)) return `<video src="${esc(src)}" style="${st}" autoplay muted loop playsinline preload="metadata"></video>`;
+    return `<img src="${esc(src)}" style="${st}" alt="" loading="lazy">`;
+  }
+  function boxStyle(o, dx = 0, dy = 0) {
+    let st = `left:${px(o.x - dx)};top:${px(o.y - dy)};width:${px(o.w)};height:${px(o.h)};`;
+    if (o.m) st += `transform:matrix(${o.m[0]},${o.m[1]},${o.m[2]},${o.m[3]},0,0);`;
+    if (o.o != null) st += `opacity:${o.o};`;
+    if (o.r != null) st += `border-radius:${typeof o.r === "number" ? px(o.r) : o.r};overflow:hidden;`;
+    if (o.clip) st += "overflow:hidden;";
+    if (o.bg) st += `background:${o.bg};`;
+    return st;
+  }
+  function children(list) {
+    let html = "", i = 0;
+    while (i < list.length) {
+      const c = list[i];
+      if (c.mask) { // mask: các layer phía sau bị cắt theo khung của mask
+        const rest = list.slice(i + 1);
+        const mst = boxStyle({ ...c, bg: undefined }) + "overflow:hidden;";
+        html += `<div class="n" style="${mst}">${rest.map((r) => node(r, c.x, c.y)).join("")}</div>`;
+        break;
+      }
+      html += node(c); i++;
+    }
+    return html;
+  }
+  function node(o, dx = 0, dy = 0) {
+    if (o.yt) return `<div class="n yt" style="${boxStyle(o, dx, dy)}">${ytFacade(o.yt)}</div>`;
+    return `<div class="n" style="${boxStyle(o, dx, dy)}">${o.md ? mediaEl(o.md, o.w, o.h) : ""}${o.c ? children(o.c) : ""}</div>`;
+  }
+  function canvas(sl) {
+    return `<div class="canvas" style="aspect-ratio:${(1920 / sl.h).toFixed(4)};background:${esc(sl.bg)}">
+      <div class="stage" style="--top:${sl.top}">${children(sl.c)}</div></div>`;
+  }
+  function fitStages() {
+    document.querySelectorAll(".canvas").forEach((c) => c.style.setProperty("--k", c.clientWidth / 1920));
+  }
+  window.addEventListener("resize", fitStages);
+
+  function gallery(p) {
+    const slides = window.MEDIA && window.MEDIA[p.id];
+    if (slides && slides.length) return `<div class="slides">${slides.map(canvas).join("")}</div>`;
+    if (p.media && p.media.length) return `<div class="gallery">${p.media.map(mediaItem).join("")}</div>`;
+    return `<div class="gallery"><div class="full placeholder">Ảnh / video dự án sẽ được thêm vào đây</div></div>`;
+  }
+
+  // ---------- blocks ----------
+  const cover = () => `
+    <section class="slide cover" id="top">
+      <div class="mega">Portfolio</div>
+    </section>`;
+
+  const divider = (id, title) => `
+    <section class="slide divider" id="${id}">
+      ${logo}
+      <div class="mega">${esc(title)}</div>
+    </section>`;
+
+  function about() {
+    const a = P.about;
+    const M = window.MEDIA || {};
+    const pic = (k, d) => {
+      const find = (o) => (o.md && A[o.md.k]) || (o.c || []).map(find).find(Boolean);
+      return (M[k] && M[k][0] && M[k][0].c.map(find).find(Boolean)) || d;
+    };
+    return `
+    ${divider("about", "About me")}
+    <section class="slide blue hi">
+      <h1 class="mega">Hi · my name is Son<sup>®</sup></h1>
+      <img class="portrait" src="${esc(pic("about-portrait", a.portrait))}" alt="Son Nguyen" onerror="this.style.visibility='hidden'">
+      <p class="intro"><small>(vn)</small>${esc(a.hello)}</p>
+    </section>
+    <section class="slide cv reveal">
+      <div class="crumbs"><span>1 | About me</span><span>Son Nguyen</span></div>
+      <div class="cv-row">
+        <h3>Education</h3><span class="lang">(vn)</span>
+        <div class="cv-list">${a.education.map((e) => `
+          <div class="cv-item"><span>${esc(e.year)}</span><span><b>${esc(e.place)}</b><br>${esc(e.detail)}</span></div>`).join("")}
+        </div>
+      </div>
+      <div class="cv-row">
+        <h3>Work<br>experiences</h3><span class="lang">(vn)</span>
+        <div class="cv-list">${a.work.map((w) => `
+          <div class="cv-item"><span>${esc(w.time)}<br>${esc(w.loc)}</span><span><b>${esc(w.company)}</b><br>${esc(w.title)}</span><span class="desc">${esc(w.desc)}</span></div>`).join("")}
+        </div>
+      </div>
+      <div class="cv-row">
+        <h3>Tools</h3><span class="lang">(vn)</span>
+        <div class="tools">${a.tools.map((t) => `<span><b>${esc(t.name)}</b><br>${esc(t.level)}</span>`).join("")}</div>
+      </div>
+    </section>
+    <section class="slide blue quote">
+      <p class="mega">First you learn the instrument · then you learn the music              then you forget all that s**t and just play.</p>
+      <img class="photo" src="${esc(pic("about-quote", a.quoteImage))}" alt="Charlie Parker" onerror="this.style.visibility='hidden'">
+      <p class="cap"><span>Charlie</span><span>Parker</span></p>
+    </section>`;
+  }
+
+  function project(sec, p) {
+    const lbl = (t, v, cls) => `<div class="${cls}"><h4>${esc(t)}</h4><p class="swo">${esc(v)}</p></div>`;
+    const title = `<div class="c1"><h2>${esc(p.name)}</h2>${p.sub ? `<div class="credit">${esc(p.sub)}</div>` : ""}${p.credit ? `<div class="credit">${esc(p.credit)}</div>` : ""}</div>`;
+    const ov = p.overview || [];
+    let rows;
+    if (p.client) {
+      // Branding: Tên | SWO | Year | Client — dòng dưới: Project overview 2 cột, cột 2 thẳng hàng với Year
+      rows = title + (p.swo ? lbl("SWO", p.swo, "c2") : `<div class="c2"></div>`) + lbl("Year", p.year, "c3") + lbl("Client", p.client, "c4");
+      if (ov.length) rows += `<div class="c2 ov"><h4>Project overview</h4><p>${esc(ov[0])}</p></div>` +
+        (ov[1] ? `<div class="c34 ov"><h4>&nbsp;</h4><p>${esc(ov[1])}</p></div>` : "");
+    } else if (ov.length) {
+      // Single / Other: Tên + credit | Project overview | SWO, Year xếp chồng
+      rows = title + `<div class="c23 ov"><h4>Project overview</h4>${ov.map((t) => `<p>${esc(t)}</p>`).join("")}</div>` +
+        `<div class="c4 stack">${p.swo ? lbl("SWO", p.swo, "") : ""}${p.year ? lbl("Year", p.year, "") : ""}</div>`;
+    } else {
+      // Social: Tên | SWO | — | Year
+      rows = title + (p.swo ? lbl("SWO", p.swo, "c23") : `<div class="c23"></div>`) + (p.year ? lbl("Year", p.year, "c4") : "");
+    }
+    const concept = (p.concept || []).length
+      ? `<div class="concept${p.theme && p.theme.bg !== "#ffffff" ? " themed" : ""}" style="${p.theme ? `--cbg:${p.theme.bg};--cfg:${p.theme.accent}` : ""}"><div class="text"><h4>${esc(p.conceptTitle || "Brand concept")}</h4>${p.concept.map((t) => `<p>${esc(t)}</p>`).join("")}</div></div>`
+      : "";
+    return `
+    <article class="slide proj${p.dark ? " dark" : ""} reveal" id="${esc(p.id)}">
+      <div class="crumbs"><span>${sec.no} | ${esc(sec.title.replace(" · ", " "))}</span><span>${esc(p.name)}</span></div>
+      <div class="info">${rows}</div>
+      ${concept}
+      ${gallery(p)}
+    </article>`;
+  }
+
+  const thanks = () => `
+    <section class="slide thanks" id="contact">
+      <div>
+        <div class="mega">Thank iu</div>
+        <p class="contact"><span>Contact</span><a href="mailto:${esc(P.email)}">${esc(P.email)}</a></p>
+      </div>
+    </section>`;
+
+  // ---------- render ----------
+  let html = cover() + about();
+  P.sections.forEach((sec) => {
+    html += divider(sec.id, sec.title);
+    sec.projects.forEach((p) => (html += project(sec, p)));
+  });
+  html += thanks();
+  app.innerHTML = html;
+
+  // ---------- menu ----------
+  const menu = document.getElementById("menu");
+  const items = [{ id: "about", title: "About me" }].concat(P.sections.map((s) => ({ id: s.id, title: s.title.replace(" · ", " ") })));
+  document.getElementById("menuList").innerHTML = items
+    .map((it, i) => `<li><a href="#${it.id}">${i + 1} ${esc(it.title)}</a></li>`).join("");
+  const toggle = (open) => menu.classList.toggle("open", open);
+  document.getElementById("logoBtn").addEventListener("click", () => toggle(!menu.classList.contains("open")));
+  document.getElementById("menuClose").addEventListener("click", () => toggle(false));
+  menu.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => toggle(false)));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { toggle(false); lb.classList.remove("open"); } });
+
+  // ---------- fit big titles to full width (như trong deck) ----------
+  function fit() {
+    document.querySelectorAll(".cover .mega, .divider .mega, .thanks .mega, .menu .bottom").forEach((el) => {
+      el.style.fontSize = "100px";
+      const w = el.scrollWidth;
+      const target = (el.closest(".thanks") ? 0.86 : 1.0) * document.documentElement.clientWidth;
+      el.style.fontSize = (100 * target / w) + "px";
+    });
+  }
+  fitStages();
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(fit);
+  window.addEventListener("resize", fit);
+
+  // ---------- reveal on scroll ----------
+  const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+  }), { threshold: 0.08 });
+  document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+
+  // ---------- lightbox ----------
+  const lb = document.getElementById("lightbox");
+  app.addEventListener("click", (e) => {
+    const img = e.target.closest(".gallery img, .canvas img");
+    if (!img) return;
+    lb.querySelector("img").src = img.src;
+    lb.classList.add("open");
+  });
+  lb.addEventListener("click", () => lb.classList.remove("open"));
+})();
