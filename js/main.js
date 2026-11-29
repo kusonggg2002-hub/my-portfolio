@@ -396,14 +396,14 @@
   snapBtn.classList.add("dock-btn"); snapBtn.type = "button";
   dock.append(topBtn, snapBtn);
   document.body.appendChild(dock);
-  const heads = () => document.querySelectorAll(".proj .head, .cv");
+  const heads = () => document.querySelectorAll(".proj .head, .cv, .divider");
   window.addEventListener("scroll", () => {
     if (!snapOn || settling) return;
     clearTimeout(settleT);
     settleT = setTimeout(() => {
       const vh = window.innerHeight;
       for (const h of heads()) {
-        const t = h.closest(".proj, .cv").getBoundingClientRect().top;
+        const t = h.closest(".proj, .cv, .divider").getBoundingClientRect().top;
         // hút mạnh: dừng cuộn trong khoảng ±45% màn hình quanh đầu trang info là kéo về khít
         if (Math.abs(t) > 2 && Math.abs(t) < vh * 0.6) {
           settling = true; glide(t, 260, () => (settling = false)); break;
