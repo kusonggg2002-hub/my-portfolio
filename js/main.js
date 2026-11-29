@@ -324,6 +324,21 @@
   window.addEventListener("resize", syncHeader);
   syncHeader();
 
+  // ---------- Căn nhẹ trang info: chỉ khi dừng cuộn gần đầu trang info của một dự án (lệch < 18% màn hình)
+  // thì trượt mượt cho trang info vừa khít màn hình. Slide ảnh và các trang khác cuộn tự nhiên. ----------
+  let settleT;
+  const heads = () => document.querySelectorAll(".proj .head, .cv");
+  window.addEventListener("scroll", () => {
+    clearTimeout(settleT);
+    settleT = setTimeout(() => {
+      const vh = window.innerHeight;
+      for (const h of heads()) {
+        const t = h.closest(".proj, .cv").getBoundingClientRect().top;
+        if (Math.abs(t) > 2 && Math.abs(t) < vh * 0.18) { window.scrollBy({ top: t, behavior: "smooth" }); break; }
+      }
+    }, 180);
+  }, { passive: true });
+
   // ---------- reveal on scroll ----------
   const io = new IntersectionObserver((entries) => entries.forEach((e) => {
     if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
