@@ -161,9 +161,10 @@ a { color: inherit; text-decoration: none; }
 .slides.framed { gap: 0; }
 .frame.dark { background: #000; }
 .frame.light { background: #fff; }
-/* Khung = 1 màn hình; slide co lại cho vừa và nằm giữa, phần dư là nền (trắng/đen) */
-.frame { height: 100vh; display: grid; place-items: center; scroll-snap-align: start; padding: max(56px, calc(90 * var(--u))) 0 max(24px, calc(40 * var(--u))); }
-.frame .canvas { width: min(100%, calc((100vh - max(80px, calc(130 * var(--u)))) * var(--ar))); }
+/* Mỗi slide giữ full chiều ngang; khe giữa các slide mỏng và đều nhau (cùng một giá trị --slide-gap);
+   cuộn sẽ hít vào đầu mỗi slide để thấy trọn slide */
+.frame { scroll-snap-align: start; scroll-margin-top: 0; }
+.frame + .frame { padding-top: var(--slide-gap); }
 html { scroll-snap-type: y proximity; }
 .cover, .divider, .hi, .cv, .quote, .thanks, .proj.has-black .head { scroll-snap-align: start; }
 /* Đen trắng + noise (Phỏng Lài) */
@@ -197,8 +198,6 @@ html { scroll-snap-type: y proximity; }
 
 /* ---------- Mobile ---------- */
 @media (max-width: 800px) {
-  .frame { height: auto; padding: 6px 0; }
-  .frame .canvas { width: 100%; }
   html { scroll-snap-type: none; }
   .cv { height: auto; display: block; }
   .cv-row + .cv-row { margin-top: 48px; }
