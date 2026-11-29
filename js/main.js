@@ -347,6 +347,27 @@
   window.addEventListener("resize", syncHeader);
   syncHeader();
 
+  // ---------- Header tự ẩn: hiện ở trang bìa và trang info dự án (cùng About); lướt vào slide ảnh thì trượt lên ẩn đi.
+  // Đưa chuột lên mép trên màn hình là hiện lại. ----------
+  let hoverTop = false;
+  function syncNavVisible() {
+    const y = 40;
+    let onInfo = window.scrollY < 10;
+    if (!onInfo) for (const el of document.querySelectorAll(".proj .head, .cv, .hi, .quote, .cover")) {
+      const r = el.getBoundingClientRect();
+      if (r.top <= y && r.bottom > y) { onInfo = true; break; }
+    }
+    nav.classList.toggle("nav-hidden", !(onInfo || hoverTop || menu.classList.contains("open")));
+  }
+  window.addEventListener("scroll", () => requestAnimationFrame(syncNavVisible), { passive: true });
+  document.addEventListener("mousemove", (e) => {
+    const t = e.clientY < 90 || (hoverTop && nav.contains(e.target));
+    if (t !== hoverTop) { hoverTop = t; syncNavVisible(); }
+  });
+  document.addEventListener("mouseleave", () => { if (hoverTop) { hoverTop = false; syncNavVisible(); } });
+  nav.addEventListener("focusin", () => nav.classList.remove("nav-hidden"));
+  syncNavVisible();
+
   // ---------- Căn nhẹ trang info: chỉ khi dừng cuộn gần đầu trang info của một dự án (lệch < 18% màn hình)
   // thì trượt mượt cho trang info vừa khít màn hình. Slide ảnh và các trang khác cuộn tự nhiên. ----------
   let settleT;
