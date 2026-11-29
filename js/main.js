@@ -138,6 +138,20 @@
         g.h = y + H; s.h = Math.max(s.h, g.y + g.h - s.top + 80);
       }
     }
+    // 116 Days: lưới poster đồng đều 6 cột trong lề 80px, khe 24px; QR đặt ở ô cuối
+    if ((s = S("116-days", 77))) {
+      const g = s.c.find((o) => o.c && o.c.length > 10), q = s.c.find((o) => o.c && o.c.length === 1 && /116-days-19/.test(A[o.c[0].md && o.c[0].md.k] || ""));
+      if (g) {
+        const items = g.c.filter((o) => o.md).sort((a, b) => (Math.round(a.y / 100) - Math.round(b.y / 100)) || a.x - b.x);
+        const cols = 6, gap = 24, W = 1760, cw = (W - gap * (cols - 1)) / cols, ch = Math.round(cw * 1.4142);
+        const cells = items.map((o, i) => ({ x: 80 + (i % cols) * (cw + gap), y: 80 + Math.floor(i / cols) * (ch + gap), w: cw, h: ch, md: { ...o.md, fit: "FILL" } }));
+        const n = items.length, rows = Math.ceil((n + (q ? 1 : 0)) / cols);
+        if (q) { const i = n, qw = Math.min(cw, 200), qh = qw * 144 / 125, cx = 80 + (i % cols) * (cw + gap), cy = 80 + Math.floor(i / cols) * (ch + gap);
+          cells.push({ x: cx + (cw - qw) / 2, y: cy + ch - qh, w: qw, h: qh, md: { ...q.c[0].md, fit: "FIT" } }); }
+        const deco = s.c.filter((o) => o !== g && o !== q && !o.md);
+        s.top = 0; s.h = 80 * 2 + rows * ch + (rows - 1) * gap; s.c = cells.concat(deco);
+      }
+    }
     // 116 Days & Lao Xao: căn giữa hình chính
     if ((s = S("116-days", 76))) { s.bg = "#000"; const v = s.c.find((o) => o.x === 1085); if (v) v.x = (1920 - v.w) / 2; }
     if ((s = S("lao-xao", 78))) { const v = s.c.find((o) => o.x === 684); if (v) v.x = (1920 - v.w) / 2; }
