@@ -382,18 +382,24 @@
     const q = document.querySelector(".quote"), m = q && q.querySelector(".mega");
     if (!m) return;
     if (!m.dataset.txt) m.dataset.txt = m.textContent;
-    if (window.innerWidth > 800) { m.style.fontSize = ""; m.textContent = m.dataset.txt; return; }
-    // giữ cụm "the instrument ·" và "just play." không bị tách dòng trên mobile
-    m.textContent = m.dataset.txt.replace(/\s{2,}/g, " ").replace("the instrument · ", "the\u00a0instrument\u00a0· ").replace("just play.", "just\u00a0play.");
-    const photoRow = q.querySelector(".photo").offsetHeight + 24;
+    let m2 = q.querySelector(".mega.q2");
+    if (window.innerWidth > 800) { m.style.fontSize = ""; m.textContent = m.dataset.txt; if (m2) m2.remove(); return; }
+    // Mobile: câu quote chia 2 nửa, ảnh Charlie Parker nằm giữa; chữ tự co giãn cho lấp đầy màn hình
+    const t = m.dataset.txt.replace(/\s{2,}/g, "  ");
+    const [a, b] = t.split("  ").map((x) => x.trim());
+    m.textContent = a.replace("instrument · ", "instrument\u00a0· ");
+    if (!m2) { m2 = document.createElement("p"); m2.className = "mega q2"; q.appendChild(m2); }
+    m2.textContent = (b || "").replace("just play.", "just\u00a0play.");
+    const photoRow = q.querySelector(".photo").offsetHeight + 2 * 16;
     const cs = getComputedStyle(q);
     const avail = q.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - photoRow;
+    const set = (v) => { m.style.fontSize = m2.style.fontSize = v + "px"; };
     let lo = 20, hi = 160;
     for (let i = 0; i < 14; i++) {
-      const mid = (lo + hi) / 2; m.style.fontSize = mid + "px";
-      if (m.scrollHeight <= avail && m.scrollWidth <= m.clientWidth + 1) lo = mid; else hi = mid;
+      const mid = (lo + hi) / 2; set(mid);
+      if (m.scrollHeight + m2.scrollHeight <= avail && m.scrollWidth <= m.clientWidth + 1 && m2.scrollWidth <= m2.clientWidth + 1) lo = mid; else hi = mid;
     }
-    m.style.fontSize = lo * 0.95 + "px"; // chừa biên cho nét chữ (letter-spacing âm làm scrollWidth đo thiếu)
+    set(lo * 0.97); // chừa biên cho nét chữ (letter-spacing âm làm scrollWidth đo thiếu)
   }
   resizers.push(fitQuote);
   fitStages();

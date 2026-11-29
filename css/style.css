@@ -272,7 +272,10 @@ body { text-wrap: pretty; }
 
 @media (max-width: 800px) {
   /* About: chữ chào xếp dưới ảnh GIF, tự xuống 2–3 dòng, chừa chỗ cho nút lên đầu trang */
-  .hi { display: flex; flex-direction: column; justify-content: flex-end; gap: 20px; padding-top: 52vw; padding-bottom: 84px; }
+  /* Hi: tiêu đề nằm dưới header (không bị đè), tiêu đề – GIF – lời chào cân trong 1 màn hình */
+  .hi { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; gap: 32px; padding-top: 72px; padding-bottom: 84px; }
+  .hi .mega { position: static; width: auto; margin: 0; line-height: 0.9; }
+  .hi .portrait { width: min(56vw, 260px) !important; }
   .hi .portrait { position: static; width: min(46vw, 220px); align-self: center; }
   .hi .intro { position: static; align-self: center; text-align: center; white-space: normal; font-size: var(--fs-body); line-height: 1.4; max-width: 30em; }
   .hi .intro small { margin-bottom: 8px; }
@@ -290,7 +293,8 @@ body { text-wrap: pretty; }
 
 @media (max-width: 800px) {
   /* Trích dẫn xanh: full màn hình, chữ tự co giãn, ảnh Charlie Parker đặt giữa bên dưới */
-  .quote { height: 100vh; height: 100svh; display: grid; grid-template-columns: 1fr auto 1fr; align-content: center; row-gap: 24px; padding: 72px var(--pad) 84px; }
+  .quote { height: 100vh; height: 100svh; display: grid; grid-template-columns: 1fr auto 1fr; align-content: center; row-gap: 16px; padding: 56px var(--pad) 64px; }
+  .quote .mega.q2 { grid-row: 3; }
   .quote .mega { position: static; grid-column: 1 / -1; width: 100%; white-space: normal; text-align: center; line-height: 0.95; overflow: hidden; text-wrap: balance; }
   .quote .photo { position: static; grid-row: 2; grid-column: 2; width: 72px; height: 72px; }
   .quote .cap { position: static; grid-row: 2; grid-column: 1 / -1; align-self: center; justify-self: center; width: 200px; font-size: 11px; }
