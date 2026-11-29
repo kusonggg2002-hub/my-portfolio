@@ -51,12 +51,12 @@ a { color: inherit; text-decoration: none; }
 .nav.nav-hidden { transform: translateY(-110%); }
 @media (prefers-reduced-motion: reduce) { .nav { transition: none; } }
 .nav .home { grid-column: 1; grid-row: 1; }
-.nav .center { grid-column: 2 / 4; grid-row: 1; justify-self: start; align-self: end; display: flex; gap: 0.6em; align-items: center; }
+.nav .center { grid-column: 2 / 4; grid-row: 1; justify-self: start; align-self: start; display: flex; gap: 0.6em; align-items: center; }
 .nav .center i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; display: inline-block; }
 .nav .right { grid-column: 4; grid-row: 1; justify-self: end; }
 /* Khi đang xem About / một dự án: header hiện "tên mục | tên dự án" thẳng cột với lưới info */
 .nav .ctx { display: contents; }
-.nav .ctx span { grid-row: 1; align-self: end; display: none; }
+.nav .ctx span { grid-row: 1; align-self: start; display: none; }
 .nav .ctx-sec { grid-column: 1; }
 .nav .ctx-proj { grid-column: 2 / 4; }
 .nav.in-ctx .home, .nav.in-ctx .center { display: none; }
@@ -211,7 +211,7 @@ body.menu-open .dock { opacity: 0; pointer-events: none; }
   .cv { height: auto; display: block; }
   .cv-row + .cv-row { margin-top: 48px; }
   .proj.has-black .head { min-height: 0; }
-  .nav .ctx-proj { grid-column: 3 / 4; }
+  .nav .ctx-proj { grid-column: 2 / 4; padding-right: 12px; }
   .nav .center { display: none; }
   .menu { grid-template-columns: 1fr; }
   .menu .hint { display: none; }
