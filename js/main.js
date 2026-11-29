@@ -370,17 +370,29 @@
 
   // ---------- Căn nhẹ trang info: chỉ khi dừng cuộn gần đầu trang info của một dự án (lệch < 18% màn hình)
   // thì trượt mượt cho trang info vừa khít màn hình. Slide ảnh và các trang khác cuộn tự nhiên. ----------
-  let settleT;
+  let settleT, settling = false;
+  let snapOn = localStorage.getItem("snapInfo") !== "off";
+  const snapBtn = document.createElement("button");
+  snapBtn.className = "snap-toggle";
+  const paintSnap = () => { snapBtn.textContent = snapOn ? "Hút trang info: Bật" : "Hút trang info: Tắt"; snapBtn.setAttribute("aria-pressed", snapOn); };
+  paintSnap();
+  snapBtn.addEventListener("click", () => { snapOn = !snapOn; localStorage.setItem("snapInfo", snapOn ? "on" : "off"); paintSnap(); });
+  document.body.appendChild(snapBtn);
   const heads = () => document.querySelectorAll(".proj .head, .cv");
   window.addEventListener("scroll", () => {
+    if (!snapOn || settling) return;
     clearTimeout(settleT);
     settleT = setTimeout(() => {
       const vh = window.innerHeight;
       for (const h of heads()) {
         const t = h.closest(".proj, .cv").getBoundingClientRect().top;
-        if (Math.abs(t) > 2 && Math.abs(t) < vh * 0.18) { window.scrollBy({ top: t, behavior: "smooth" }); break; }
+        // hút mạnh: dừng cuộn trong khoảng ±45% màn hình quanh đầu trang info là kéo về khít
+        if (Math.abs(t) > 2 && Math.abs(t) < vh * 0.45) {
+          settling = true; window.scrollBy({ top: t, behavior: "smooth" });
+          setTimeout(() => (settling = false), 700); break;
+        }
       }
-    }, 180);
+    }, 110);
   }, { passive: true });
 
   // ---------- reveal on scroll ----------
