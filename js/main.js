@@ -91,6 +91,14 @@
     if (o.yt) return `<div class="n yt" style="${boxStyle(o, dx, dy)}">${ytFacade(o.yt)}</div>`;
     return `<div class="n" style="${boxStyle(o, dx, dy)}">${o.md ? mediaEl(o.md, o.w, o.h) : ""}${o.c ? children(o.c) : ""}</div>`;
   }
+  // ---------- Bỏ các ký hiệu lưới (#) trang trí còn sót từ deck: nhóm chỉ gồm các nét mảnh, không có ảnh/video ----------
+  (function stripGridMarks() {
+    const hasMedia = (o) => !!(o.md || o.yt) || (o.c || []).some(hasMedia);
+    const onlyThin = (o) => o.c && o.c.length ? o.c.every(onlyThin) : (!o.md && !o.yt && Math.min(o.w, o.h) < 3);
+    const clean = (list) => list.filter((o) => o.mask || hasMedia(o) || !onlyThin(o)).map((o) => (o.c ? Object.assign(o, { c: clean(o.c) }) : o));
+    Object.values(window.MEDIA || {}).forEach((sl) => sl.forEach((x) => { x.c = clean(x.c); }));
+  })();
+
   // ---------- Chỉnh bố cục theo feedback (file Figma "MY port edit") ----------
   (function applyFeedback() {
     const M = window.MEDIA || {};
