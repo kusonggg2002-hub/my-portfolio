@@ -301,3 +301,11 @@ body { text-wrap: pretty; }
   /* Social Design mobile: cụm post full ngang nhưng chừa lề 2 bên theo guide */
   .proj.sec-social .slides { margin-left: 0; margin-right: 0; }
 }
+
+/* Motion của Social (cột trái trên desktop) xếp thành hàng riêng trên mobile */
+.m-motion { display: none; }
+@media (max-width: 800px) {
+  .m-motion { display: grid; grid-template-columns: repeat(var(--n, 3), 1fr); gap: 6px; margin-top: 6px; }
+  .m-motion > div { overflow: hidden; background: #111; }
+  .m-motion video, .m-motion img { width: 100%; height: 100%; object-fit: cover; display: block; }
+}
