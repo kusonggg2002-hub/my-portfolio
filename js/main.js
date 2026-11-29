@@ -199,22 +199,7 @@
       const vis = ns.filter((n) => n.offsetWidth > 4 && n.offsetHeight > 4 && n.offsetWidth < 1900);
       const main = vis.filter((n) => box(n).x >= 560);
       if (!main.length) return;
-      const side = vis.filter((n) => box(n).r <= 600);
-      side.forEach((n) => n.classList.add("m-hide"));
-      // các motion/ảnh ở cột trái không bị bỏ: đưa xuống thành 1 hàng riêng ngay dưới cụm post
-      if (side.length && !(c.nextElementSibling && c.nextElementSibling.classList.contains("m-motion"))) {
-        const row = document.createElement("div");
-        row.className = "m-motion"; row.style.setProperty("--n", Math.min(side.length, 3));
-        row.innerHTML = side.map((n) => {
-          const m = n.querySelector("video, img"); if (!m) return "";
-          const ar = (n.offsetWidth / n.offsetHeight).toFixed(4), src = m.getAttribute("src");
-          return m.tagName === "VIDEO"
-            ? `<div style="aspect-ratio:${ar}"><video src="${src}" autoplay muted loop playsinline preload="metadata"></video></div>`
-            : `<div style="aspect-ratio:${ar}"><img src="${src}" alt="" loading="lazy"></div>`;
-        }).join("");
-        c.after(row);
-        row.querySelectorAll("video").forEach((v) => { v.muted = true; v.play().catch(() => {}); });
-      }
+      vis.filter((n) => box(n).r <= 600).forEach((n) => n.classList.add("m-hide"));
       const bb = main.map(box).reduce((a, q) => ({ x: Math.min(a.x, q.x), y: Math.min(a.y, q.y), r: Math.max(a.r, q.r), b: Math.max(a.b, q.b) }));
       const y0 = Math.max(bb.y, top), y1 = Math.min(bb.b, top + +c.dataset.h);
       if (y1 <= y0) return;
