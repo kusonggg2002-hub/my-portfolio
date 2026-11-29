@@ -248,3 +248,11 @@ body.menu-open .dock { opacity: 0; pointer-events: none; }
 .dock-btn:hover { background: #000; }
 .dock-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .snap-toggle[aria-pressed="false"] { background: rgba(20,20,20,.55); color: #bbb; }
+
+.dock-btn.to-top { display: inline-flex; align-items: center; gap: 6px; }
+.dock-btn .ic { width: 14px; height: 14px; flex: none; }
+@media (max-width: 800px), (hover: none) and (pointer: coarse) {
+  .dock-btn.to-top { width: 44px; height: 44px; padding: 0; justify-content: center; }
+  .dock-btn.to-top .lbl { display: none; }
+  .dock-btn.to-top .ic { width: 18px; height: 18px; }
+}

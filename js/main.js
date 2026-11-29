@@ -192,7 +192,16 @@
     });
   }
   const fr0 = (c) => c.closest(".frame") && c.closest(".frame").classList.contains("dark");
-  window.addEventListener("resize", fitStages);
+  // Trên mobile, thanh địa chỉ ẩn/hiện liên tục bắn "resize" khi lướt: chỉ tính lại khi bề ngang thật sự đổi, gộp vào 1 lần
+  const isMobile = matchMedia("(max-width: 800px), (hover: none) and (pointer: coarse)").matches;
+  let lastW = window.innerWidth, rzT;
+  const onWidth = (fn) => window.addEventListener("resize", () => {
+    if (isMobile && window.innerWidth === lastW) return;
+    clearTimeout(rzT); rzT = setTimeout(() => { lastW = window.innerWidth; fn(); }, 120);
+  });
+  const resizers = [];
+  onWidth(() => resizers.forEach((f) => f()));
+  resizers.push(fitStages);
 
   function gallery(p, sec) {
     const slides = window.MEDIA && window.MEDIA[p.id];
@@ -334,7 +343,7 @@
   }
   fitStages();
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { fit(); fitStages(); });
-  window.addEventListener("resize", fit);
+  resizers.push(fit);
 
   // ---------- Header đổi theo phần đang xem: tên mục | tên dự án ----------
   const nav = document.querySelector(".nav"), ctxSec = nav.querySelector(".ctx-sec"), ctxProj = nav.querySelector(".ctx-proj");
@@ -351,7 +360,7 @@
   }
   let ticking = false;
   window.addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { syncHeader(); ticking = false; }); } }, { passive: true });
-  window.addEventListener("resize", syncHeader);
+  resizers.push(syncHeader);
   syncHeader();
 
   // ---------- Header tự ẩn: hiện ở trang bìa và trang info dự án (cùng About); lướt vào slide ảnh thì trượt lên ẩn đi.
@@ -366,7 +375,8 @@
     }
     nav.classList.toggle("nav-hidden", !(onInfo || hoverTop || menu.classList.contains("open")));
   }
-  window.addEventListener("scroll", () => requestAnimationFrame(syncNavVisible), { passive: true });
+  let navTick = false;
+  window.addEventListener("scroll", () => { if (!navTick) { navTick = true; requestAnimationFrame(() => { syncNavVisible(); navTick = false; }); } }, { passive: true });
   document.addEventListener("mousemove", (e) => {
     const t = e.clientY < 90 || (hoverTop && nav.contains(e.target));
     if (t !== hoverTop) { hoverTop = t; syncNavVisible(); }
@@ -378,7 +388,8 @@
   // ---------- Căn nhẹ trang info: chỉ khi dừng cuộn gần đầu trang info của một dự án (lệch < 18% màn hình)
   // thì trượt mượt cho trang info vừa khít màn hình. Slide ảnh và các trang khác cuộn tự nhiên. ----------
   let settleT, settling = false;
-  let snapOn = localStorage.getItem("snapInfo") !== "off";
+  // Mobile: luôn tắt hút trang (cuộn quán tính tự nhiên) và ẩn nút bật/tắt
+  let snapOn = !isMobile && localStorage.getItem("snapInfo") !== "off";
   const snapBtn = document.createElement("button");
   snapBtn.className = "snap-toggle";
   const paintSnap = () => { snapBtn.textContent = snapOn ? "Hút trang: Bật" : "Hút trang: Tắt"; snapBtn.setAttribute("aria-pressed", snapOn); };
@@ -388,10 +399,11 @@
   const dock = document.createElement("div");
   dock.className = "dock";
   const topBtn = document.createElement("button");
-  topBtn.className = "dock-btn to-top"; topBtn.type = "button"; topBtn.textContent = "↑ Lên đầu trang";
+  topBtn.className = "dock-btn to-top"; topBtn.type = "button"; topBtn.setAttribute("aria-label", "Lên đầu trang");
+  topBtn.innerHTML = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lbl">Lên đầu trang</span>';
   topBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
   snapBtn.classList.add("dock-btn"); snapBtn.type = "button";
-  dock.append(topBtn, snapBtn);
+  if (isMobile) dock.append(topBtn); else dock.append(topBtn, snapBtn);
   document.body.appendChild(dock);
   const heads = () => document.querySelectorAll(".proj .head, .cv, .divider");
   window.addEventListener("scroll", () => {
