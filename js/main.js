@@ -163,12 +163,27 @@
   })();
 
   function canvas(sl) {
-    return `<div class="canvas${sl.fx ? " fx-" + sl.fx : ""}" style="--ar:${(1920 / sl.h).toFixed(4)};aspect-ratio:${(1920 / sl.h).toFixed(4)};background:${esc(sl.bg)}">
+    return `<div class="canvas${sl.fx ? " fx-" + sl.fx : ""}" data-h="${sl.h}" style="--ar:${(1920 / sl.h).toFixed(4)};aspect-ratio:${(1920 / sl.h).toFixed(4)};background:${esc(sl.bg)}">
       <div class="stage" style="--top:${sl.top}">${children(sl.c)}</div></div>`;
   }
   function fitStages() {
-    document.querySelectorAll(".canvas").forEach((c) => c.style.setProperty("--k", c.clientWidth / 1920));
+    // Single Design: info gọn phía trên + cover lấp phần còn lại của màn hình (như ảnh mẫu)
+    document.querySelectorAll(".proj.sec-single:not(.no-info)").forEach((a) => {
+      const head = a.querySelector(".head"), fr = a.querySelector(".frame"), c = fr && fr.querySelector(".canvas");
+      if (!head || !c) return;
+      const wide = window.innerWidth > 800;
+      c.classList.toggle("cover-fit", wide);
+      c.style.height = wide ? Math.max(260, window.innerHeight - head.offsetHeight) + "px" : "";
+    });
+    document.querySelectorAll(".canvas").forEach((c) => {
+      const cw = c.clientWidth;
+      if (c.classList.contains("cover-fit")) {
+        const ch = c.clientHeight, sh = +c.dataset.h, k = fr0(c) ? Math.max(cw / 1920, ch / sh) : Math.min(cw / 1920, ch / sh);
+        c.style.setProperty("--k", k); c.style.setProperty("--dx", (cw - 1920 * k) / 2 + "px"); c.style.setProperty("--dy", (ch - sh * k) / 2 + "px");
+      } else { c.style.setProperty("--k", cw / 1920); c.style.setProperty("--dx", "0px"); c.style.setProperty("--dy", "0px"); }
+    });
   }
+  const fr0 = (c) => c.closest(".frame") && c.closest(".frame").classList.contains("dark");
   window.addEventListener("resize", fitStages);
 
   function gallery(p, sec) {
@@ -258,7 +273,7 @@
       ? `<div class="concept"><div class="text"><h4>${esc(p.conceptTitle || "Brand concept")}</h4>${p.concept.map((t) => `<p>${esc(t)}</p>`).join("")}</div></div>`
       : "";
     return `
-    <article class="slide proj${p.dark ? " dark" : ""}${p.noInfo ? " no-info" : ""}${window.MEDIA && window.MEDIA[p.id] && sec.id !== "social" ? " has-black" : ""} " id="${esc(p.id)}" data-sec="${esc(sec.title.replace(" · ", " "))}" data-proj="${esc(p.name)}">
+    <article class="slide proj sec-${sec.id}${p.dark ? " dark" : ""}${p.noInfo ? " no-info" : ""}${window.MEDIA && window.MEDIA[p.id] && sec.id !== "social" ? " has-black" : ""} " id="${esc(p.id)}" data-sec="${esc(sec.title.replace(" · ", " "))}" data-proj="${esc(p.name)}">
       ${p.noInfo ? "" : `<div class="head"><div class="info">${rows}</div>
       ${concept}</div>`}
       ${gallery(p, sec)}
@@ -303,7 +318,7 @@
     });
   }
   fitStages();
-  (document.fonts ? document.fonts.ready : Promise.resolve()).then(fit);
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { fit(); fitStages(); });
   window.addEventListener("resize", fit);
 
   // ---------- Header đổi theo phần đang xem: tên mục | tên dự án ----------

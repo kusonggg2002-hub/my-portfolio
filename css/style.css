@@ -123,7 +123,9 @@ a { color: inherit; text-decoration: none; }
 .proj.has-black:has(.frame.light:last-child) { padding-bottom: var(--s4); }
 /* Phần info của mỗi dự án chiếm trọn một màn hình; Brand concept neo ở đáy */
 .proj .head { min-height: 0; padding-top: max(96px, calc(190 * var(--u))); padding-bottom: var(--s3); }
-.proj.has-black:has(.frame:first-child.dark) .head { min-height: 100vh; display: flex; flex-direction: column; padding: max(96px, calc(190 * var(--u))) 0 var(--s3); }
+/* Single Design: info gọn, không chiếm cả màn hình (cover nằm ngay bên dưới) */
+.proj.sec-single .head { padding-top: max(80px, calc(130 * var(--u))); padding-bottom: var(--s2); }
+.proj.has-black:not(.sec-single):has(.frame:first-child.dark) .head { min-height: 100vh; display: flex; flex-direction: column; padding: max(96px, calc(190 * var(--u))) 0 var(--s3); }
 .proj .head .concept { margin-top: auto; margin-bottom: 0; padding-top: var(--s3); }
 .proj .head .info { margin-bottom: 0; }
 .proj.dark { background: #000; color: #ddd; }
@@ -173,7 +175,8 @@ a { color: inherit; text-decoration: none; }
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-size: 220px 220px; }
 .canvas { position: relative; width: 100%; overflow: hidden; }
-.canvas .stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; transform: scale(var(--k, 0.5)) translateY(calc(var(--top) * -1px)); }
+.canvas .stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; transform: translate(var(--dx, 0px), var(--dy, 0px)) scale(var(--k, 0.5)) translateY(calc(var(--top) * -1px)); }
+.canvas.cover-fit { aspect-ratio: auto; }
 .canvas .n { position: absolute; transform-origin: 0 0; }
 .canvas .n > img, .canvas .n > video { max-width: none; }
 .canvas .n.yt { overflow: hidden; }
