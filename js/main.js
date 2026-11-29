@@ -91,8 +91,58 @@
     if (o.yt) return `<div class="n yt" style="${boxStyle(o, dx, dy)}">${ytFacade(o.yt)}</div>`;
     return `<div class="n" style="${boxStyle(o, dx, dy)}">${o.md ? mediaEl(o.md, o.w, o.h) : ""}${o.c ? children(o.c) : ""}</div>`;
   }
+  // ---------- Chỉnh bố cục theo feedback (file Figma "MY port edit") ----------
+  (function applyFeedback() {
+    const M = window.MEDIA || {};
+    const S = (id, n) => (M[id] || []).find((s) => s.slide === n);
+    const byKey = (sl, re) => (sl ? sl.c.find((o) => o.md && re.test(A[o.md.k] || "")) : null);
+    let s;
+    // Venha: chia đôi — ảnh thẻ đỏ phủ kín nửa phải, gif (me) căn giữa nửa trái
+    if ((s = S("venha", 11))) {
+      const gif = byKey(s, /venha-03/), img = byKey(s, /venha-02/);
+      if (gif) Object.assign(gif, { x: 166, y: 176 });
+      if (img) { Object.assign(img, { x: 960, y: 0, w: 960, h: 1080, clip: true }); img.md = { ...img.md, fit: "CROP", tr: { m00: 0.5, m11: 1, m02: 877 / 1920, m12: 0 } }; }
+    }
+    // Phỏng Lài: nền đen, chuyển đen trắng + noise
+    if ((s = S("phong-lai", 18))) { s.bg = "#000"; s.top = 0; s.h = 1080; s.c.forEach((o) => { if (o.clip) o.y = 242; }); s.fx = "bw"; }
+    if ((s = S("phong-lai", 19))) {
+      // Bố cục như ảnh mẫu: phác thảo chữ nửa trái, toà nhà nửa phải, thẻ logo căn giữa nửa phải
+      const sk = byKey(s, /phong-lai-04/), house = byKey(s, /phong-lai-05/), logoGif = byKey(s, /phong-lai-06/);
+      if (sk) { Object.assign(sk, { x: 0, y: 0, w: 960, h: 1080, clip: true }); sk.md = { ...sk.md, fit: "CROP", tr: { m00: 0.5, m11: 1, m02: 0, m12: 0 } }; }
+      // ảnh toà nhà có dải đen bên trái (0–545px / 1300px) → chỉ lấy phần toà nhà, phủ kín nửa phải
+      if (house) { Object.assign(house, { x: 960, y: 0, w: 960, h: 1080, clip: true }); house.md = { ...house.md, fit: "CROP", tr: { m00: 0.5808, m11: 0.7866, m02: 0.4193, m12: 0.1068 } }; }
+      if (logoGif) Object.assign(logoGif, { x: 1140, y: 196 });
+      s.c = [sk, house, logoGif].filter(Boolean).concat(s.c.filter((o) => ![sk, house, logoGif].includes(o)));
+      s.bg = "#000"; s.fx = "bw";
+    }
+    // Phỏng Lài: xoá ảnh nhỏ thừa trên danh thiếp
+    if ((s = S("phong-lai", 21))) s.c = s.c.filter((o) => !(o.w < 100 && o.md));
+    // Phỏng Lài: slide website — nền đen, căn giữa có khoảng thở
+    if ((s = S("phong-lai", 26))) { s.bg = "#000"; s.top = 0; s.h = 1080; }
+    // MYX: bỏ khối nâu, nền trắng, gif vân gỗ căn giữa
+    if ((s = S("myx-brew", 28))) { s.bg = "#fff"; const v = byKey(s, /myx-brew-01/); if (v) v.x = 420; }
+    [31, 33].forEach((n) => { if ((s = S("myx-brew", n))) s.bg = "#000"; });
+    // Venha / Phỏng Lài: phần dưới nền đen cho đồng bộ
+    (M["venha"] || []).forEach((x) => { if (x.slide >= 12) x.bg = "#000"; });
+    (M["phong-lai"] || []).forEach((x) => { if (x.slide >= 20) x.bg = "#000"; });
+    // Cham Caffe: hàng dưới scale cho thẳng mép với lưới 3 ảnh bên trên
+    if ((s = S("cham-caffe", 41))) {
+      const g = s.c.find((o) => o.c && o.c.length === 5);
+      if (g) {
+        const banner = g.c.find((o) => /cham-caffe-05/.test(A[o.md.k] || "")), small = g.c.find((o) => /cham-caffe-04/.test(A[o.md.k] || ""));
+        const gap = 396.3 - 381, H = (g.w - gap) / (banner.w / banner.h + small.w / small.h), y = 476 + gap;
+        Object.assign(banner, { x: 0, y, w: (banner.w / banner.h) * H, h: H });
+        Object.assign(small, { x: g.w - (small.w / small.h) * H, y, w: (small.w / small.h) * H, h: H });
+        g.h = y + H; s.h = Math.max(s.h, g.y + g.h - s.top + 80);
+      }
+    }
+    // 116 Days & Lao Xao: căn giữa hình chính
+    if ((s = S("116-days", 76))) { s.bg = "#000"; const v = s.c.find((o) => o.x === 1085); if (v) v.x = (1920 - v.w) / 2; }
+    if ((s = S("lao-xao", 78))) { const v = s.c.find((o) => o.x === 684); if (v) v.x = (1920 - v.w) / 2; }
+  })();
+
   function canvas(sl) {
-    return `<div class="canvas" style="aspect-ratio:${(1920 / sl.h).toFixed(4)};background:${esc(sl.bg)}">
+    return `<div class="canvas${sl.fx ? " fx-" + sl.fx : ""}" style="aspect-ratio:${(1920 / sl.h).toFixed(4)};background:${esc(sl.bg)}">
       <div class="stage" style="--top:${sl.top}">${children(sl.c)}</div></div>`;
   }
   function fitStages() {
@@ -100,9 +150,10 @@
   }
   window.addEventListener("resize", fitStages);
 
-  function gallery(p) {
+  function gallery(p, sec) {
     const slides = window.MEDIA && window.MEDIA[p.id];
-    if (slides && slides.length) return `<div class="slides">${slides.map(canvas).join("")}</div>`;
+    // Social giữ nền trắng liền mạch; Branding / Single / Other: dải nền đen thống nhất giữa các slide
+    if (slides && slides.length) return `<div class="slides${sec && sec.id === "social" ? "" : " on-black"}">${slides.map(canvas).join("")}</div>`;
     if (p.media && p.media.length) return `<div class="gallery">${p.media.map(mediaItem).join("")}</div>`;
     return `<div class="gallery"><div class="full placeholder">Ảnh / video dự án sẽ được thêm vào đây</div></div>`;
   }
@@ -178,14 +229,14 @@
       rows = title + (p.swo ? lbl("SWO", p.swo, "c23") : `<div class="c23"></div>`) + (p.year ? lbl("Year", p.year, "c4") : "");
     }
     const concept = (p.concept || []).length
-      ? `<div class="concept${p.theme && p.theme.bg !== "#ffffff" ? " themed" : ""}" style="${p.theme ? `--cbg:${p.theme.bg};--cfg:${p.theme.accent}` : ""}"><div class="text"><h4>${esc(p.conceptTitle || "Brand concept")}</h4>${p.concept.map((t) => `<p>${esc(t)}</p>`).join("")}</div></div>`
+      ? `<div class="concept"><div class="text"><h4>${esc(p.conceptTitle || "Brand concept")}</h4>${p.concept.map((t) => `<p>${esc(t)}</p>`).join("")}</div></div>`
       : "";
     return `
-    <article class="slide proj${p.dark ? " dark" : ""} reveal" id="${esc(p.id)}">
+    <article class="slide proj${p.dark ? " dark" : ""}${window.MEDIA && window.MEDIA[p.id] && sec.id !== "social" ? " has-black" : ""} reveal" id="${esc(p.id)}">
       <div class="crumbs"><span>${sec.no} | ${esc(sec.title.replace(" · ", " "))}</span><span>${esc(p.name)}</span></div>
       <div class="info">${rows}</div>
       ${concept}
-      ${gallery(p)}
+      ${gallery(p, sec)}
     </article>`;
   }
 
