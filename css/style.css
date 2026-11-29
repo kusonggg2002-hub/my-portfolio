@@ -48,12 +48,12 @@ a { color: inherit; text-decoration: none; }
   mix-blend-mode: difference; color: #cfcfcf;
 }
 .nav .home { grid-column: 1; grid-row: 1; }
-.nav .center { grid-column: 1 / -1; grid-row: 1; justify-self: center; align-self: end; display: flex; gap: 0.6em; align-items: center; }
+.nav .center { grid-column: 2 / 4; grid-row: 1; justify-self: start; align-self: end; display: flex; gap: 0.6em; align-items: center; }
 .nav .center i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; display: inline-block; }
 .nav .right { grid-column: 4; grid-row: 1; justify-self: end; }
 /* Khi đang xem About / một dự án: header hiện "tên mục | tên dự án" thẳng cột với lưới info */
 .nav .ctx { display: contents; }
-.nav .ctx span { grid-row: 1; display: none; }
+.nav .ctx span { grid-row: 1; align-self: end; display: none; }
 .nav .ctx-sec { grid-column: 1; }
 .nav .ctx-proj { grid-column: 2 / 4; }
 .nav.in-ctx .home, .nav.in-ctx .center { display: none; }
