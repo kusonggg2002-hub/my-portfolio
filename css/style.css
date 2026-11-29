@@ -132,7 +132,8 @@ body.menu-open .dock { opacity: 0; pointer-events: none; }
 /* Single Design: info gọn, không chiếm cả màn hình (cover nằm ngay bên dưới) */
 .proj.sec-single .head { padding-top: max(80px, calc(130 * var(--u))); padding-bottom: var(--s2); }
 .proj.sec-branding.has-black .head, .proj.has-black:not(.sec-single):has(.frame:first-child.dark) .head { min-height: 100vh; display: flex; flex-direction: column; padding: max(96px, calc(190 * var(--u))) 0 var(--s3); }
-.proj .head .concept { margin-top: auto; margin-bottom: 0; padding-top: var(--s3); }
+/* Auto layout dọc: các khối info xếp từ trên xuống, cách nhau một khoảng cố định */
+.proj .head .concept { margin-top: 0; margin-bottom: 0; padding-top: var(--s3); }
 .proj .head .info { margin-bottom: 0; }
 .proj.dark { background: #000; color: #ddd; }
 .proj.dark .muted { color: #8a8a8a; }
@@ -256,3 +257,10 @@ body.menu-open .dock { opacity: 0; pointer-events: none; }
   .dock-btn.to-top .lbl { display: none; }
   .dock-btn.to-top .ic { width: 18px; height: 18px; }
 }
+
+.info .c24 { grid-column: 2 / 5; }
+/* cột 2 bắt đầu đúng vị trí cột Year: gap = (2×594 − 1167) / 1167 */
+.info .ov-cols .flow { column-count: 2; column-gap: 1.8%; column-fill: balance; }
+.info .ov-cols .flow p { padding-right: calc(20 * var(--u)); orphans: 1; widows: 1; }
+.info .ov-cols .flow p + p { margin-top: 0.35em; }
+@media (max-width: 800px) { .info .ov-cols .flow { column-count: 1; } }

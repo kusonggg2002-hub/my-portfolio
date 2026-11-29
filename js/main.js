@@ -276,8 +276,8 @@
     if (p.client) {
       // Branding: Tên | SWO | Year | Client — dòng dưới: Project overview 2 cột, cột 2 thẳng hàng với Year
       rows = title + (p.swo ? lbl("SWO", p.swo, "c2") : `<div class="c2"></div>`) + lbl("Year", p.year, "c3") + lbl("Client", p.client, "c4");
-      if (ov.length) rows += `<div class="c2 ov"><h4>Project overview</h4><p>${esc(ov[0])}</p></div>` +
-        (ov[1] ? `<div class="c34 ov"><h4>&nbsp;</h4><p>${esc(ov[1])}</p></div>` : "");
+      // Overview chảy liền qua 2 cột cân nhau (cột 2 thẳng hàng với Year) để hai bên dài bằng nhau
+      if (ov.length) rows += `<div class="c24 ov ov-cols"><h4>Project overview</h4><div class="flow">${ov.map((t) => `<p>${esc(t)}</p>`).join("")}</div></div>`;
     } else if (ov.length) {
       // Single / Other: Tên + credit | Project overview | SWO, Year xếp chồng
       rows = title + `<div class="c23 ov"><h4>Project overview</h4>${ov.map((t) => `<p>${esc(t)}</p>`).join("")}</div>` +
