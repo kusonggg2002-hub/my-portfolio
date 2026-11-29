@@ -297,7 +297,3 @@ body { text-wrap: pretty; }
 }
 
 .canvas .n.m-hide { display: none; }
-@media (max-width: 800px) {
-  /* Social Design mobile: cụm post full ngang nhưng chừa lề 2 bên theo guide */
-  .proj.sec-social .slides { margin-left: 0; margin-right: 0; }
-}
