@@ -287,3 +287,11 @@ body { text-wrap: pretty; }
   .cv-item .desc { order: 3; }
   .cv-item b { white-space: normal; }
 }
+
+@media (max-width: 800px) {
+  /* Trích dẫn xanh: full màn hình, chữ tự co giãn, ảnh Charlie Parker đặt giữa bên dưới */
+  .quote { height: 100vh; height: 100svh; display: grid; grid-template-columns: 1fr auto 1fr; align-content: center; row-gap: 24px; padding: 72px var(--pad) 84px; }
+  .quote .mega { position: static; grid-column: 1 / -1; width: 100%; white-space: normal; text-align: center; line-height: 0.95; overflow: hidden; text-wrap: balance; }
+  .quote .photo { position: static; grid-row: 2; grid-column: 2; width: 72px; height: 72px; }
+  .quote .cap { position: static; grid-row: 2; grid-column: 1 / -1; align-self: center; justify-self: center; width: 200px; font-size: 11px; }
+}

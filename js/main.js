@@ -341,8 +341,27 @@
       el.style.fontSize = (100 * target / w) + "px";
     });
   }
+  // Mobile: trích dẫn xanh thành 1 trang full màn hình, cỡ chữ tự co giãn cho câu quote lấp đầy khung
+  function fitQuote() {
+    const q = document.querySelector(".quote"), m = q && q.querySelector(".mega");
+    if (!m) return;
+    if (!m.dataset.txt) m.dataset.txt = m.textContent;
+    if (window.innerWidth > 800) { m.style.fontSize = ""; m.textContent = m.dataset.txt; return; }
+    // giữ cụm "the instrument ·" và "just play." không bị tách dòng trên mobile
+    m.textContent = m.dataset.txt.replace(/\s{2,}/g, " ").replace("the instrument · ", "the\u00a0instrument\u00a0· ").replace("just play.", "just\u00a0play.");
+    const photoRow = q.querySelector(".photo").offsetHeight + 24;
+    const cs = getComputedStyle(q);
+    const avail = q.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - photoRow;
+    let lo = 20, hi = 160;
+    for (let i = 0; i < 14; i++) {
+      const mid = (lo + hi) / 2; m.style.fontSize = mid + "px";
+      if (m.scrollHeight <= avail && m.scrollWidth <= m.clientWidth + 1) lo = mid; else hi = mid;
+    }
+    m.style.fontSize = lo * 0.95 + "px"; // chừa biên cho nét chữ (letter-spacing âm làm scrollWidth đo thiếu)
+  }
+  resizers.push(fitQuote);
   fitStages();
-  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { fit(); fitStages(); });
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { fit(); fitStages(); fitQuote(); });
   resizers.push(fit);
 
   // ---------- Header đổi theo phần đang xem: tên mục | tên dự án ----------
