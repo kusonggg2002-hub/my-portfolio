@@ -371,17 +371,27 @@
   // ---------- Căn nhẹ trang info: chỉ khi dừng cuộn gần đầu trang info của một dự án (lệch < 18% màn hình)
   // thì trượt mượt cho trang info vừa khít màn hình. Slide ảnh và các trang khác cuộn tự nhiên. ----------
   let settleT, settling = false;
+  // trượt nhanh, dứt khoát (ease-out) thay cho smooth mặc định chậm
+  function glide(dy, ms, done) {
+    const y0 = window.scrollY, t0 = performance.now();
+    const step = (now) => { const k = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - k, 3);
+      window.scrollTo(0, y0 + dy * e); if (k < 1) requestAnimationFrame(step); else setTimeout(done, 80); };
+    requestAnimationFrame(step);
+  }
   let snapOn = localStorage.getItem("snapInfo") !== "off";
   const snapBtn = document.createElement("button");
   snapBtn.className = "snap-toggle";
-  const paintSnap = () => { snapBtn.textContent = snapOn ? "Hút trang info: Bật" : "Hút trang info: Tắt"; snapBtn.setAttribute("aria-pressed", snapOn); };
+  // icon nam châm; khi tắt có gạch chéo
+  const magnet = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3v8a6 6 0 0 0 12 0V3"/><path d="M6 7h3M15 7h3"/><path class="slash" d="M3 21L21 3"/></svg>';
+  const paintSnap = () => { snapBtn.innerHTML = magnet; snapBtn.setAttribute("aria-pressed", snapOn); snapBtn.setAttribute("aria-label", snapOn ? "Tắt hút trang info" : "Bật hút trang info"); snapBtn.title = snapOn ? "Hút trang info: Bật" : "Hút trang info: Tắt"; };
   paintSnap();
   snapBtn.addEventListener("click", () => { snapOn = !snapOn; localStorage.setItem("snapInfo", snapOn ? "on" : "off"); paintSnap(); });
   // Cụm nút góc dưới phải: "Lên đầu trang" ở trên, "Hút trang info" ở dưới
   const dock = document.createElement("div");
   dock.className = "dock";
   const topBtn = document.createElement("button");
-  topBtn.className = "dock-btn to-top"; topBtn.type = "button"; topBtn.textContent = "↑ Lên đầu trang";
+  topBtn.className = "dock-btn to-top"; topBtn.type = "button"; topBtn.title = "Lên đầu trang"; topBtn.setAttribute("aria-label", "Lên đầu trang");
+  topBtn.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5"/><path d="M5 11l7-7 7 7"/></svg>';
   topBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
   snapBtn.classList.add("dock-btn"); snapBtn.type = "button";
   dock.append(topBtn, snapBtn);
@@ -395,12 +405,11 @@
       for (const h of heads()) {
         const t = h.closest(".proj, .cv").getBoundingClientRect().top;
         // hút mạnh: dừng cuộn trong khoảng ±45% màn hình quanh đầu trang info là kéo về khít
-        if (Math.abs(t) > 2 && Math.abs(t) < vh * 0.45) {
-          settling = true; window.scrollBy({ top: t, behavior: "smooth" });
-          setTimeout(() => (settling = false), 700); break;
+        if (Math.abs(t) > 2 && Math.abs(t) < vh * 0.6) {
+          settling = true; glide(t, 260, () => (settling = false)); break;
         }
       }
-    }, 110);
+    }, 60);
   }, { passive: true });
 
   // ---------- reveal on scroll ----------
