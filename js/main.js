@@ -183,8 +183,33 @@
       c.classList.toggle("cover-fit", wide);
       c.style.height = wide ? Math.max(260, window.innerHeight - head.offsetHeight) + "px" : "";
     });
+    // Mobile · Social Design: bỏ cột ảnh lẻ bên trái, phóng cụm post cho full bề ngang và căn giữa
+    const mob = window.innerWidth <= 800;
+    document.querySelectorAll(".proj.sec-social .canvas").forEach((c) => {
+      const st = c.querySelector(".stage");
+      // nếu cả slide nằm trong 1 nhóm (mask) thì xét các phần tử bên trong nhóm đó
+      let ns = [...st.children], ox = 0, oy = 0;
+      if (ns.length === 1 && ns[0].children.length > 1) { ox = ns[0].offsetLeft; oy = ns[0].offsetTop; ns = [...ns[0].children]; }
+      c.querySelectorAll(".m-hide").forEach((n) => n.classList.remove("m-hide"));
+      ns.forEach((n) => n.classList.remove("m-hide"));
+      c.classList.remove("m-crop"); c.style.height = ""; c.style.aspectRatio = c.style.getPropertyValue("--ar");
+      if (!mob) return;
+      const top = parseFloat(st.style.getPropertyValue("--top")) || 0;
+      const box = (n) => ({ x: ox + n.offsetLeft, y: oy + n.offsetTop, r: ox + n.offsetLeft + n.offsetWidth, b: oy + n.offsetTop + n.offsetHeight });
+      const vis = ns.filter((n) => n.offsetWidth > 4 && n.offsetHeight > 4 && n.offsetWidth < 1900);
+      const main = vis.filter((n) => box(n).x >= 560);
+      if (!main.length) return;
+      vis.filter((n) => box(n).r <= 600).forEach((n) => n.classList.add("m-hide"));
+      const bb = main.map(box).reduce((a, q) => ({ x: Math.min(a.x, q.x), y: Math.min(a.y, q.y), r: Math.max(a.r, q.r), b: Math.max(a.b, q.b) }));
+      const y0 = Math.max(bb.y, top), y1 = Math.min(bb.b, top + +c.dataset.h);
+      if (y1 <= y0) return;
+      const k = c.clientWidth / (bb.r - bb.x);
+      c.classList.add("m-crop"); c.style.aspectRatio = "auto"; c.style.height = (y1 - y0) * k + "px";
+      c.style.setProperty("--k", k); c.style.setProperty("--dx", -bb.x * k + "px"); c.style.setProperty("--dy", -(y0 - top) * k + "px");
+    });
     document.querySelectorAll(".canvas").forEach((c) => {
       const cw = c.clientWidth;
+      if (c.classList.contains("m-crop")) return;
       if (c.classList.contains("cover-fit")) {
         const ch = c.clientHeight, sh = +c.dataset.h, k = fr0(c) ? Math.max(cw / 1920, ch / sh) : Math.min(cw / 1920, ch / sh);
         c.style.setProperty("--k", k); c.style.setProperty("--dx", (cw - 1920 * k) / 2 + "px"); c.style.setProperty("--dy", (ch - sh * k) / 2 + "px");
@@ -385,7 +410,15 @@
   // ---------- Header tự ẩn: hiện ở trang bìa và trang info dự án (cùng About); lướt vào slide ảnh thì trượt lên ẩn đi.
   // Đưa chuột lên mép trên màn hình là hiện lại. ----------
   let hoverTop = false;
+  let lastY = window.scrollY, upward = false;
   function syncNavVisible() {
+    if (isMobile) {
+      // Mobile: lướt xuống thì ẩn header (không đè lên chữ), lướt lên thì hiện lại
+      const yy = window.scrollY;
+      if (Math.abs(yy - lastY) > 6) { upward = yy < lastY; lastY = yy; }
+      nav.classList.toggle("nav-hidden", !(yy < 10 || upward || menu.classList.contains("open")));
+      return;
+    }
     const y = 40;
     let onInfo = window.scrollY < 10;
     if (!onInfo) for (const el of document.querySelectorAll(".proj .head, .cv, .hi, .quote, .cover")) {
