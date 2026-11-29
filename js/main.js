@@ -247,13 +247,13 @@
       <div class="cv-row">
         <h3>Education</h3><span class="lang">(vn)</span>
         <div class="cv-list">${a.education.map((e) => `
-          <div class="cv-item"><span>${esc(e.year)}</span><span><b>${esc(e.place)}</b><br>${esc(e.detail)}</span></div>`).join("")}
+          <div class="cv-item"><span class="when">${esc(e.year)}</span><span class="who"><b>${esc(e.place)}</b><br>${esc(e.detail)}</span></div>`).join("")}
         </div>
       </div>
       <div class="cv-row">
         <h3>Work<br>experiences</h3><span class="lang">(vn)</span>
         <div class="cv-list">${a.work.map((w) => `
-          <div class="cv-item"><span>${esc(w.time)}<br>${esc(w.loc)}</span><span><b>${esc(w.company)}</b><br>${esc(w.title)}</span><span class="desc">${esc(w.desc)}</span></div>`).join("")}
+          <div class="cv-item"><span class="when">${esc(w.time)} <br><i>${esc(w.loc)}</i></span><span class="who"><b>${esc(w.company)}</b><br>${esc(w.title)}</span><span class="desc">${esc(w.desc)}</span></div>`).join("")}
         </div>
       </div>
       <div class="cv-row">

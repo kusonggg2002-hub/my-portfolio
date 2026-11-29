@@ -21,7 +21,7 @@ window.PORTFOLIO = {
     work: [
       { time: "2023 - 2023", loc: "( HCM )", company: "FW.GOODS", title: "Graphic Designer", desc: "POSM & Social Visuals — Seasonal Campaigns (Online/Offline) — Brand Adaptation" },
       { time: "2023 - 2024", loc: "( HCM )", company: "BOBAPOP", title: "Graphic Designer", desc: "POSM & Social Visuals — Seasonal Campaigns (Online/Offline) — Brand Adaptation" },
-      { time: "2023 - 2024", loc: "( HCM )", company: "CAF É ESSENTIALS", title: "Graphic Designer", desc: "POSM & Social Visuals — Seasonal Campaigns (Online/Offline) — Brand Adaptation" },
+      { time: "2023 - 2024", loc: "( HCM )", company: "CAFÉ ESSENTIALS", title: "Graphic Designer", desc: "POSM & Social Visuals — Seasonal Campaigns (Online/Offline) — Brand Adaptation" },
       { time: "2025 - now", loc: "( Remote - HCM )", company: "WELLDONE", title: "Graphic Designer", desc: "Print Artwork Design — Brand Identity Design — Social Design" }
     ],
     tools: [
@@ -95,7 +95,7 @@ window.PORTFOLIO = {
       id: "social", no: 3, title: "SOCIAL · DESIGN",
       projects: [
         { id: "fw-good", name: "FW.GOOD", year: "2023", swo: "Visual Direction - Graphic Design - Social Adaptation - Motion Graphic", overview: [], media: [] },
-        { id: "cafe-essentials", name: "CAF É ESSENTIALS", year: "2024", swo: "Visual Direction - Graphic Design - Social Adaptation - Motion Graphic", overview: [], dark: true, media: [] },
+        { id: "cafe-essentials", name: "CAFÉ ESSENTIALS", year: "2024", swo: "Visual Direction - Graphic Design - Social Adaptation - Motion Graphic", overview: [], dark: true, media: [] },
         { id: "cham-caffe", name: "CHAM CAFFE", year: "2025", swo: "Visual Direction - Graphic Design - Social Adaptation", overview: [], media: [] },
         { id: "welldone", name: "WELLDONE", year: "2025", swo: "Visual Direction - Graphic Design - Social Adaptation - Motion Graphic", overview: [], media: [] },
         { id: "locschocs", name: "LOCSCHOCS", year: "2023", swo: "Visual Direction - Graphic Design", overview: [], media: [] }

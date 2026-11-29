@@ -264,3 +264,26 @@ body.menu-open .dock { opacity: 0; pointer-events: none; }
 .info .ov-cols .flow p { padding-right: calc(20 * var(--u)); orphans: 1; widows: 1; }
 .info .ov-cols .flow p + p { margin-top: 0.35em; }
 @media (max-width: 800px) { .info .ov-cols .flow { column-count: 1; } }
+
+/* Chữ xuống dòng gọn: không để 1 từ mồ côi ở dòng cuối */
+body { text-wrap: pretty; }
+.info .swo, .info h2, .cv-item .who, .tools span, .concept h4 { text-wrap: balance; }
+.cv-item .when i { font-style: normal; }
+
+@media (max-width: 800px) {
+  /* About: chữ chào xếp dưới ảnh GIF, tự xuống 2–3 dòng, chừa chỗ cho nút lên đầu trang */
+  .hi { display: flex; flex-direction: column; justify-content: flex-end; gap: 20px; padding-top: 52vw; padding-bottom: 84px; }
+  .hi .portrait { position: static; width: min(46vw, 220px); }
+  .hi .intro { position: static; text-align: left; white-space: normal; font-size: 16px; line-height: 1.4; max-width: 34em; }
+  .hi .intro small { margin-bottom: 8px; }
+
+  /* Work / Education: Công ty + vai trò → thời gian · nơi (phụ) → mô tả */
+  .cv-list { row-gap: 24px; }
+  .cv-item { display: flex; flex-direction: column; gap: 4px; }
+  .cv-item > span { padding-right: 0; }
+  .cv-item .who { order: 1; }
+  .cv-item .when { order: 2; color: var(--muted); font-size: 0.9em; }
+  .cv-item .when br { display: none; }
+  .cv-item .desc { order: 3; }
+  .cv-item b { white-space: normal; }
+}
