@@ -86,7 +86,7 @@ window.PORTFOLIO = {
           media: []
         },
         {
-          id: "sole", name: "LOGOFOLIO", year: "2025", swo: "Logo Design",
+          id: "sole", name: "LOGOFOLIO", year: "2025", swo: "Logo Design", noInfo: true,
           overview: [], concept: [], theme: { bg: "#000000", accent: "#e8e8e8" }, media: []
         }
       ]

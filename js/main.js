@@ -258,9 +258,9 @@
       ? `<div class="concept"><div class="text"><h4>${esc(p.conceptTitle || "Brand concept")}</h4>${p.concept.map((t) => `<p>${esc(t)}</p>`).join("")}</div></div>`
       : "";
     return `
-    <article class="slide proj${p.dark ? " dark" : ""}${window.MEDIA && window.MEDIA[p.id] && sec.id !== "social" ? " has-black" : ""} " id="${esc(p.id)}" data-sec="${esc(sec.title.replace(" · ", " "))}" data-proj="${esc(p.name)}">
-      <div class="head"><div class="info">${rows}</div>
-      ${concept}</div>
+    <article class="slide proj${p.dark ? " dark" : ""}${p.noInfo ? " no-info" : ""}${window.MEDIA && window.MEDIA[p.id] && sec.id !== "social" ? " has-black" : ""} " id="${esc(p.id)}" data-sec="${esc(sec.title.replace(" · ", " "))}" data-proj="${esc(p.name)}">
+      ${p.noInfo ? "" : `<div class="head"><div class="info">${rows}</div>
+      ${concept}</div>`}
       ${gallery(p, sec)}
     </article>`;
   }
