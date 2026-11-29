@@ -273,8 +273,8 @@ body { text-wrap: pretty; }
 @media (max-width: 800px) {
   /* About: chữ chào xếp dưới ảnh GIF, tự xuống 2–3 dòng, chừa chỗ cho nút lên đầu trang */
   .hi { display: flex; flex-direction: column; justify-content: flex-end; gap: 20px; padding-top: 52vw; padding-bottom: 84px; }
-  .hi .portrait { position: static; width: min(46vw, 220px); }
-  .hi .intro { position: static; text-align: left; white-space: normal; font-size: 16px; line-height: 1.4; max-width: 34em; }
+  .hi .portrait { position: static; width: min(46vw, 220px); align-self: center; }
+  .hi .intro { position: static; align-self: center; text-align: center; white-space: normal; font-size: var(--fs-body); line-height: 1.4; max-width: 30em; }
   .hi .intro small { margin-bottom: 8px; }
 
   /* Work / Education: Công ty + vai trò → thời gian · nơi (phụ) → mô tả */
