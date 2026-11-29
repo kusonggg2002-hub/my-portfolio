@@ -377,7 +377,15 @@
   const paintSnap = () => { snapBtn.textContent = snapOn ? "Hút trang info: Bật" : "Hút trang info: Tắt"; snapBtn.setAttribute("aria-pressed", snapOn); };
   paintSnap();
   snapBtn.addEventListener("click", () => { snapOn = !snapOn; localStorage.setItem("snapInfo", snapOn ? "on" : "off"); paintSnap(); });
-  document.body.appendChild(snapBtn);
+  // Cụm nút góc dưới phải: "Lên đầu trang" ở trên, "Hút trang info" ở dưới
+  const dock = document.createElement("div");
+  dock.className = "dock";
+  const topBtn = document.createElement("button");
+  topBtn.className = "dock-btn to-top"; topBtn.type = "button"; topBtn.textContent = "↑ Lên đầu trang";
+  topBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+  snapBtn.classList.add("dock-btn"); snapBtn.type = "button";
+  dock.append(topBtn, snapBtn);
+  document.body.appendChild(dock);
   const heads = () => document.querySelectorAll(".proj .head, .cv");
   window.addEventListener("scroll", () => {
     if (!snapOn || settling) return;
