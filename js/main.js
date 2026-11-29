@@ -310,7 +310,14 @@
   const items = [{ id: "about", title: "About me" }].concat(P.sections.map((s) => ({ id: s.id, title: s.title.replace(" · ", " ") })));
   document.getElementById("menuList").innerHTML = items
     .map((it, i) => `<li><a href="#${it.id}">${i + 1} ${esc(it.title)}</a></li>`).join("");
-  const toggle = (open) => menu.classList.toggle("open", open);
+  const closeBtn = document.getElementById("menuClose");
+  const toggle = (open) => {
+    if (open) { // nút Đóng nằm đúng tâm nút logo
+      const r = document.getElementById("logoBtn").getBoundingClientRect();
+      closeBtn.style.setProperty("--cx", r.left + r.width / 2 + "px"); closeBtn.style.setProperty("--cy", r.top + r.height / 2 + "px");
+    }
+    menu.classList.toggle("open", open); document.body.classList.toggle("menu-open", open);
+  };
   document.getElementById("logoBtn").addEventListener("click", () => toggle(!menu.classList.contains("open")));
   document.getElementById("menuClose").addEventListener("click", () => toggle(false));
   menu.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => toggle(false)));

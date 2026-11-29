@@ -72,16 +72,19 @@ a { color: inherit; text-decoration: none; }
 .menu {
   position: fixed; inset: 0; z-index: 60; background: #fff;
   display: grid; grid-template-columns: 1fr 1fr; padding: 90px var(--pad) 0;
-  opacity: 0; pointer-events: none; transition: opacity .35s ease;
+  transform: translateY(-100%); visibility: hidden; pointer-events: none;
+  transition: transform .6s cubic-bezier(.7,0,.2,1), visibility 0s linear .6s;
   overflow: hidden;
 }
-.menu.open { opacity: 1; pointer-events: auto; }
+.menu.open { transform: none; visibility: visible; pointer-events: auto; transition: transform .6s cubic-bezier(.7,0,.2,1), visibility 0s; }
+@media (prefers-reduced-motion: reduce) { .menu, .menu.open { transition: none; } }
+body.menu-open .dock { opacity: 0; pointer-events: none; }
 .menu .hint { align-self: center; font-size: var(--fs-body); color: var(--ink); }
 .menu ol { list-style: none; }
 .menu li a { font-size: clamp(36px, 7vw, 110px); line-height: 0.95; display: block; transition: color .2s; }
 .menu li a:hover { color: var(--ink); }
 .menu .bottom { position: absolute; left: -0.04em; bottom: -0.12em; font-size: clamp(60px, 11vw, 190px); }
-.menu .close { position: absolute; top: 18px; right: var(--pad); font-size: var(--fs-meta); font-weight: 700; letter-spacing: 0; text-transform: uppercase; background: none; border: 0; cursor: pointer; color: var(--muted); }
+.menu .close { position: fixed; left: var(--cx, auto); top: var(--cy, 18px); right: auto; transform: translate(-50%, -50%); white-space: nowrap; font-size: var(--fs-meta); font-weight: 700; letter-spacing: 0; text-transform: uppercase; background: none; border: 0; cursor: pointer; color: var(--muted); }
 
 /* ---------- Slides / sections ---------- */
 .slide { position: relative; min-height: 100vh; padding: 90px var(--pad) var(--pad); overflow: hidden; }
