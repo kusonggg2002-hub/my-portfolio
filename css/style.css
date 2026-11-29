@@ -125,7 +125,7 @@ a { color: inherit; text-decoration: none; }
 .proj .head { min-height: 0; padding-top: max(96px, calc(190 * var(--u))); padding-bottom: var(--s3); }
 /* Single Design: info gọn, không chiếm cả màn hình (cover nằm ngay bên dưới) */
 .proj.sec-single .head { padding-top: max(80px, calc(130 * var(--u))); padding-bottom: var(--s2); }
-.proj.has-black:not(.sec-single):has(.frame:first-child.dark) .head { min-height: 100vh; display: flex; flex-direction: column; padding: max(96px, calc(190 * var(--u))) 0 var(--s3); }
+.proj.sec-branding.has-black .head, .proj.has-black:not(.sec-single):has(.frame:first-child.dark) .head { min-height: 100vh; display: flex; flex-direction: column; padding: max(96px, calc(190 * var(--u))) 0 var(--s3); }
 .proj .head .concept { margin-top: auto; margin-bottom: 0; padding-top: var(--s3); }
 .proj .head .info { margin-bottom: 0; }
 .proj.dark { background: #000; color: #ddd; }
