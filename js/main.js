@@ -97,6 +97,8 @@
     const S = (id, n) => (M[id] || []).find((s) => s.slide === n);
     const byKey = (sl, re) => (sl ? sl.c.find((o) => o.md && re.test(A[o.md.k] || "")) : null);
     let s;
+    // Venha: 2 slide đầu nền trắng, liền với phần info
+    if ((s = S("venha", 10))) { s.bg = "#fff"; s.light = true; }
     // Venha: chia đôi — ảnh thẻ đỏ phủ kín nửa phải, gif (me) căn giữa nửa trái
     if ((s = S("venha", 11))) {
       const gif = byKey(s, /venha-03/), img = byKey(s, /venha-02/);
@@ -153,7 +155,16 @@
   function gallery(p, sec) {
     const slides = window.MEDIA && window.MEDIA[p.id];
     // Social giữ nền trắng liền mạch; Branding / Single / Other: dải nền đen thống nhất giữa các slide
-    if (slides && slides.length) return `<div class="slides${sec && sec.id === "social" ? "" : " on-black"}">${slides.map(canvas).join("")}</div>`;
+    if (slides && slides.length) {
+      if (sec && sec.id === "social") return `<div class="slides">${slides.map(canvas).join("")}</div>`;
+      // Các slide nền trắng ở đầu nối liền phần info (không khe đen); dải nền đen bắt đầu từ slide tối đầu tiên
+      const full = (sl) => sl.c.some((o) => o.md && !o.m && o.x <= 2 && o.y <= sl.top + 2 && o.x + o.w >= 1918 && o.y + o.h >= sl.top + sl.h - 2);
+      const isLight = (sl) => sl.light || sec.id === "branding" && !full(sl) && /^(#fff(fff)?|rgba\(255,255,255,1(\.0+)?\))$/i.test(String(sl.bg).replace(/\s/g, ""));
+      let n = 0; while (n < slides.length && isLight(slides[n])) n++;
+      const lead = slides.slice(0, n), rest = slides.slice(n);
+      return (lead.length ? `<div class="slides lead-light">${lead.map(canvas).join("")}</div>` : "") +
+        (rest.length ? `<div class="slides on-black">${rest.map(canvas).join("")}</div>` : "");
+    }
     if (p.media && p.media.length) return `<div class="gallery">${p.media.map(mediaItem).join("")}</div>`;
     return `<div class="gallery"><div class="full placeholder">Ảnh / video dự án sẽ được thêm vào đây</div></div>`;
   }
@@ -179,13 +190,12 @@
     };
     return `
     ${divider("about", "About me")}
-    <section class="slide blue hi">
+    <section class="slide blue hi" data-sec="About me" data-proj="Son Nguyen">
       <h1 class="mega">Hi · my name is Son<sup>®</sup></h1>
       <img class="portrait" src="${esc(pic("about-portrait", a.portrait))}" alt="Son Nguyen" onerror="this.style.visibility='hidden'">
       <p class="intro"><small>(vn)</small>${esc(a.hello)}</p>
     </section>
-    <section class="slide cv reveal">
-      <div class="crumbs"><span>1 | About me</span><span>Son Nguyen</span></div>
+    <section class="slide cv" data-sec="About me" data-proj="Son Nguyen">
       <div class="cv-row">
         <h3>Education</h3><span class="lang">(vn)</span>
         <div class="cv-list">${a.education.map((e) => `
@@ -203,7 +213,7 @@
         <div class="tools">${a.tools.map((t) => `<span><b>${esc(t.name)}</b><br>${esc(t.level)}</span>`).join("")}</div>
       </div>
     </section>
-    <section class="slide blue quote">
+    <section class="slide blue quote" data-sec="About me" data-proj="Son Nguyen">
       <p class="mega">First you learn the instrument · then you learn the music              then you forget all that s**t and just play.</p>
       <img class="photo" src="${esc(pic("about-quote", a.quoteImage))}" alt="Charlie Parker" onerror="this.style.visibility='hidden'">
       <p class="cap"><span>Charlie</span><span>Parker</span></p>
@@ -232,10 +242,9 @@
       ? `<div class="concept"><div class="text"><h4>${esc(p.conceptTitle || "Brand concept")}</h4>${p.concept.map((t) => `<p>${esc(t)}</p>`).join("")}</div></div>`
       : "";
     return `
-    <article class="slide proj${p.dark ? " dark" : ""}${window.MEDIA && window.MEDIA[p.id] && sec.id !== "social" ? " has-black" : ""} reveal" id="${esc(p.id)}">
-      <div class="crumbs"><span>${sec.no} | ${esc(sec.title.replace(" · ", " "))}</span><span>${esc(p.name)}</span></div>
-      <div class="info">${rows}</div>
-      ${concept}
+    <article class="slide proj${p.dark ? " dark" : ""}${window.MEDIA && window.MEDIA[p.id] && sec.id !== "social" ? " has-black" : ""} " id="${esc(p.id)}" data-sec="${esc(sec.title.replace(" · ", " "))}" data-proj="${esc(p.name)}">
+      <div class="head"><div class="info">${rows}</div>
+      ${concept}</div>
       ${gallery(p, sec)}
     </article>`;
   }
@@ -280,6 +289,24 @@
   fitStages();
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(fit);
   window.addEventListener("resize", fit);
+
+  // ---------- Header đổi theo phần đang xem: tên mục | tên dự án ----------
+  const nav = document.querySelector(".nav"), ctxSec = nav.querySelector(".ctx-sec"), ctxProj = nav.querySelector(".ctx-proj");
+  function syncHeader() {
+    const y = 40; // điểm dò ngay dưới header
+    let cur = null;
+    for (const el of document.querySelectorAll("#app > section, #app > article")) {
+      const r = el.getBoundingClientRect();
+      if (r.top <= y && r.bottom > y) { cur = el; break; }
+    }
+    const on = !!(cur && cur.dataset.sec);
+    nav.classList.toggle("in-ctx", on);
+    if (on) { ctxSec.textContent = cur.dataset.sec; ctxProj.textContent = cur.dataset.proj || ""; }
+  }
+  let ticking = false;
+  window.addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { syncHeader(); ticking = false; }); } }, { passive: true });
+  window.addEventListener("resize", syncHeader);
+  syncHeader();
 
   // ---------- reveal on scroll ----------
   const io = new IntersectionObserver((entries) => entries.forEach((e) => {
