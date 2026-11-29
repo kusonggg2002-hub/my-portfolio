@@ -152,6 +152,11 @@
         s.top = 0; s.h = 80 * 2 + rows * ch + (rows - 1) * gap; s.c = cells.concat(deco);
       }
     }
+    // Video YouTube tràn lề phải → thu về trong lề 80px (giữ tỉ lệ 16:9)
+    Object.values(M).forEach((list) => list.forEach((sl) => sl.c.forEach((o) => {
+      const v = o.yt ? o : (o.c && o.c.length === 1 && o.c[0].yt ? o : null);
+      if (v && v.x + v.w > 1842) { const w = 1840 - v.x, h = w * 9 / 16; if (v.c) { v.c[0].w = w; v.c[0].h = h; } v.w = w; v.h = h; }
+    })));
     // 116 Days & Lao Xao: căn giữa hình chính
     if ((s = S("116-days", 76))) { s.bg = "#000"; const v = s.c.find((o) => o.x === 1085); if (v) v.x = (1920 - v.w) / 2; }
     if ((s = S("lao-xao", 78))) { const v = s.c.find((o) => o.x === 684); if (v) v.x = (1920 - v.w) / 2; }
