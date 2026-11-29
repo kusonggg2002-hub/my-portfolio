@@ -89,7 +89,7 @@
   }
   function node(o, dx = 0, dy = 0) {
     if (o.yt) return `<div class="n yt" style="${boxStyle(o, dx, dy)}">${ytFacade(o.yt)}</div>`;
-    return `<div class="n" style="${boxStyle(o, dx, dy)}">${o.md ? mediaEl(o.md, o.w, o.h) : ""}${o.c ? children(o.c) : ""}</div>`;
+    return `<div class="n${o._side ? " m-side" : ""}" style="${boxStyle(o, dx, dy)}">${o.md ? mediaEl(o.md, o.w, o.h) : ""}${o.c ? children(o.c) : ""}</div>`;
   }
   // ---------- Bỏ các ký hiệu lưới (#) trang trí còn sót từ deck: nhóm chỉ gồm các nét mảnh, không có ảnh/video ----------
   (function stripGridMarks() {
@@ -170,8 +170,34 @@
     if ((s = S("lao-xao", 78))) { const v = s.c.find((o) => o.x === 684); if (v) v.x = (1920 - v.w) / 2; }
   })();
 
-  function canvas(sl) {
-    return `<div class="canvas${sl.fx ? " fx-" + sl.fx : ""}" data-h="${sl.h}" style="--ar:${(1920 / sl.h).toFixed(4)};aspect-ratio:${(1920 / sl.h).toFixed(4)};background:${esc(sl.bg)}">
+  // Social trên mobile: tính sẵn từ dữ liệu slide (không đo DOM, không phụ thuộc ảnh tải xong)
+  // khung cắt quanh cụm post bên phải + danh sách motion/ảnh ở cột trái để xếp xuống hàng riêng
+  function socialCrop(sl) {
+    let list = sl.c, ox = 0, oy = 0;
+    if (list.length === 1 && list[0].c && list[0].c.length > 1) { ox = list[0].x; oy = list[0].y; list = list[0].c; }
+    const vis = list.filter((o) => !o.mask && o.w > 4 && o.h > 4 && o.w < 1900);
+    const main = vis.filter((o) => ox + o.x >= 560), side = vis.filter((o) => ox + o.x + o.w <= 600);
+    if (!main.length) return null;
+    const x0 = Math.min(...main.map((o) => ox + o.x)), x1 = Math.max(...main.map((o) => ox + o.x + o.w));
+    const y0 = Math.max(sl.top, Math.min(...main.map((o) => oy + o.y))), y1 = Math.min(sl.top + sl.h, Math.max(...main.map((o) => oy + o.y + o.h)));
+    if (y1 <= y0 || x1 <= x0) return null;
+    side.forEach((o) => (o._side = true));
+    const firstMd = (o) => o.md || (o.c || []).map(firstMd).find(Boolean);
+    const motion = side.map((o) => ({ md: firstMd(o), ar: o.w / o.h })).filter((m) => m.md && A[m.md.k]);
+    return { x: x0, y: y0 - sl.top, w: x1 - x0, h: y1 - y0, motion };
+  }
+  function socialSlide(sl) {
+    const cr = socialCrop(sl);
+    if (!cr) return canvas(sl);
+    const row = cr.motion.length ? `<div class="m-motion" style="--n:${Math.min(cr.motion.length, 3)}">${cr.motion.map((m) => {
+      const src = esc(A[m.md.k]);
+      return `<div style="aspect-ratio:${m.ar.toFixed(4)}">${/\.(mp4|webm|mov)$/i.test(A[m.md.k]) ? `<video src="${src}" autoplay muted loop playsinline preload="metadata"></video>` : `<img src="${src}" alt="" loading="lazy">`}</div>`;
+    }).join("")}</div>` : "";
+    return canvas(sl, cr) + row;
+  }
+  function canvas(sl, cr) {
+    const crop = cr ? ` data-crop="${cr.x},${cr.y},${cr.w},${cr.h}"` : "";
+    return `<div class="canvas${sl.fx ? " fx-" + sl.fx : ""}"${crop} data-h="${sl.h}" style="--ar:${(1920 / sl.h).toFixed(4)};aspect-ratio:${(1920 / sl.h).toFixed(4)};background:${esc(sl.bg)}">
       <div class="stage" style="--top:${sl.top}">${children(sl.c)}</div></div>`;
   }
   function fitStages() {
@@ -183,7 +209,16 @@
       c.classList.toggle("cover-fit", wide);
       c.style.height = wide ? Math.max(260, window.innerHeight - head.offsetHeight) + "px" : "";
     });
+    const mob = window.innerWidth <= 800;
+    document.querySelectorAll(".canvas[data-crop]").forEach((c) => {
+      c.classList.toggle("m-crop", mob);
+      if (!mob) { c.style.height = ""; c.style.aspectRatio = c.style.getPropertyValue("--ar"); return; }
+      const [x, y, w, h] = c.dataset.crop.split(",").map(Number), k = c.clientWidth / w;
+      c.style.aspectRatio = "auto"; c.style.height = h * k + "px";
+      c.style.setProperty("--k", k); c.style.setProperty("--dx", -x * k + "px"); c.style.setProperty("--dy", -y * k + "px");
+    });
     document.querySelectorAll(".canvas").forEach((c) => {
+      if (c.classList.contains("m-crop")) return;
       const cw = c.clientWidth;
       if (c.classList.contains("cover-fit")) {
         const ch = c.clientHeight, sh = +c.dataset.h, k = fr0(c) ? Math.max(cw / 1920, ch / sh) : Math.min(cw / 1920, ch / sh);
@@ -202,12 +237,13 @@
   const resizers = [];
   onWidth(() => resizers.forEach((f) => f()));
   resizers.push(fitStages);
+  window.addEventListener("load", fitStages);
 
   function gallery(p, sec) {
     const slides = window.MEDIA && window.MEDIA[p.id];
     // Social giữ nền trắng liền mạch; Branding / Single / Other: dải nền đen thống nhất giữa các slide
     if (slides && slides.length) {
-      if (sec && sec.id === "social") return `<div class="slides">${slides.map(canvas).join("")}</div>`;
+      if (sec && sec.id === "social") return `<div class="slides social">${slides.map(socialSlide).join("")}</div>`;
       // Mỗi slide nằm trong khung cao đúng 1 màn hình. Slide nền trắng (không phủ kín ảnh) → khung trắng; còn lại → khung đen
       const full = (sl) => sl.c.some((o) => (o.md || (o.c && o.c.length)) && !o.m && o.x <= 2 && o.y <= sl.top + 2 && o.x + o.w >= 1918 && o.y + o.h >= sl.top + sl.h - 2);
       const isLight = (sl) => sl.light || (!full(sl) && /^(#fff(fff)?|rgba\(255,255,255,1(\.0+)?\))$/i.test(String(sl.bg).replace(/\s/g, "")));
