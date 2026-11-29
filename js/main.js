@@ -144,7 +144,7 @@
   })();
 
   function canvas(sl) {
-    return `<div class="canvas${sl.fx ? " fx-" + sl.fx : ""}" style="aspect-ratio:${(1920 / sl.h).toFixed(4)};background:${esc(sl.bg)}">
+    return `<div class="canvas${sl.fx ? " fx-" + sl.fx : ""}" style="--ar:${(1920 / sl.h).toFixed(4)};aspect-ratio:${(1920 / sl.h).toFixed(4)};background:${esc(sl.bg)}">
       <div class="stage" style="--top:${sl.top}">${children(sl.c)}</div></div>`;
   }
   function fitStages() {
@@ -162,8 +162,10 @@
       const isLight = (sl) => sl.light || sec.id === "branding" && !full(sl) && /^(#fff(fff)?|rgba\(255,255,255,1(\.0+)?\))$/i.test(String(sl.bg).replace(/\s/g, ""));
       let n = 0; while (n < slides.length && isLight(slides[n])) n++;
       const lead = slides.slice(0, n), rest = slides.slice(n);
-      return (lead.length ? `<div class="slides lead-light">${lead.map(canvas).join("")}</div>` : "") +
-        (rest.length ? `<div class="slides on-black">${rest.map(canvas).join("")}</div>` : "");
+      // Mỗi slide nằm trong một khung cao đúng 1 màn hình, căn giữa → cuộn tới là trọn một slide
+      const framed = (list) => list.map((sl) => `<div class="frame">${canvas(sl)}</div>`).join("");
+      return (lead.length ? `<div class="slides lead-light">${framed(lead)}</div>` : "") +
+        (rest.length ? `<div class="slides on-black">${framed(rest)}</div>` : "");
     }
     if (p.media && p.media.length) return `<div class="gallery">${p.media.map(mediaItem).join("")}</div>`;
     return `<div class="gallery"><div class="full placeholder">Ảnh / video dự án sẽ được thêm vào đây</div></div>`;
