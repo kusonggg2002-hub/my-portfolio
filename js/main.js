@@ -157,15 +157,10 @@
     // Social giữ nền trắng liền mạch; Branding / Single / Other: dải nền đen thống nhất giữa các slide
     if (slides && slides.length) {
       if (sec && sec.id === "social") return `<div class="slides">${slides.map(canvas).join("")}</div>`;
-      // Các slide nền trắng ở đầu nối liền phần info (không khe đen); dải nền đen bắt đầu từ slide tối đầu tiên
-      const full = (sl) => sl.c.some((o) => o.md && !o.m && o.x <= 2 && o.y <= sl.top + 2 && o.x + o.w >= 1918 && o.y + o.h >= sl.top + sl.h - 2);
-      const isLight = (sl) => sl.light || sec.id === "branding" && !full(sl) && /^(#fff(fff)?|rgba\(255,255,255,1(\.0+)?\))$/i.test(String(sl.bg).replace(/\s/g, ""));
-      let n = 0; while (n < slides.length && isLight(slides[n])) n++;
-      const lead = slides.slice(0, n), rest = slides.slice(n);
-      // Mỗi slide nằm trong một khung cao đúng 1 màn hình, căn giữa → cuộn tới là trọn một slide
-      const framed = (list) => list.map((sl) => `<div class="frame">${canvas(sl)}</div>`).join("");
-      return (lead.length ? `<div class="slides lead-light">${framed(lead)}</div>` : "") +
-        (rest.length ? `<div class="slides on-black">${framed(rest)}</div>` : "");
+      // Mỗi slide nằm trong khung cao đúng 1 màn hình. Slide nền trắng (không phủ kín ảnh) → khung trắng; còn lại → khung đen
+      const full = (sl) => sl.c.some((o) => (o.md || (o.c && o.c.length)) && !o.m && o.x <= 2 && o.y <= sl.top + 2 && o.x + o.w >= 1918 && o.y + o.h >= sl.top + sl.h - 2);
+      const isLight = (sl) => sl.light || (!full(sl) && /^(#fff(fff)?|rgba\(255,255,255,1(\.0+)?\))$/i.test(String(sl.bg).replace(/\s/g, "")));
+      return `<div class="slides framed">${slides.map((sl) => `<div class="frame ${isLight(sl) ? "light" : "dark"}">${canvas(sl)}</div>`).join("")}</div>`;
     }
     if (p.media && p.media.length) return `<div class="gallery">${p.media.map(mediaItem).join("")}</div>`;
     return `<div class="gallery"><div class="full placeholder">Ảnh / video dự án sẽ được thêm vào đây</div></div>`;
